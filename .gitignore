@@ -1,0 +1,20 @@
+# Environment variables — NEVER commit this
+.env
+
+# Node modules (too large, professor runs npm install)
+node_modules/
+*/node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker volumes / local data
+data/
+mongo-data/
+postgres-data/
+redis-data/

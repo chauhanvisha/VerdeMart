@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerdeMart – Shop Green, Live Clean</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .gradient-hero { background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 70%, #10b981 100%); }
+    .card-hover { transition: all 0.25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+    .eco-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .carbon-ring { position: relative; width: 56px; height: 56px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; padding: 14px 20px; border-radius: 12px; color: white; font-weight: 600; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: slideIn 0.3s ease; max-width: 320px; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    .loader { border: 3px solid #d1fae5; border-top: 3px solid #10b981; border-radius: 50%; width: 32px; height: 32px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; }
+    .sidebar-open { transform: translateX(0) !important; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #f1f5f9; } ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+    .heart-btn { position:absolute; top:10px; left:10px; background:white; border-radius:999px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.12); cursor:pointer; border:none; font-size:16px; transition:transform 0.2s; z-index:2; }
+    .heart-btn:hover { transform:scale(1.2); }
+    .deal-badge { position:absolute; top:10px; right:10px; background:#ef4444; color:white; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; z-index:2; }
+    .countdown { font-variant-numeric: tabular-nums; }
+    .flash-card { background: linear-gradient(135deg, #fef3c7, #fff7ed); border: 2px solid #fbbf24; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- ═══════════════════════════════════════ NAVBAR ═══ -->
+<nav class="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Logo -->
+    <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('home')">
+      <div class="w-9 h-9 bg-gradient-to-br from-green-500 to-emerald-700 rounded-xl flex items-center justify-center shadow">
+        <span class="text-white text-lg font-black">V</span>
+      </div>
+      <div>
+        <span class="text-xl font-black text-gray-900">Verde</span><span class="text-xl font-black text-emerald-600">Mart</span>
+        <div class="text-xs text-gray-400 -mt-1 leading-none">Shop Green, Live Clean</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="hidden md:flex flex-1 max-w-md mx-8">
+      <div class="relative w-full">
+        <input id="searchInput" type="text" placeholder='✨ Try "cozy rainy day" or "vegan skincare"...' onkeydown="if(event.key==='Enter') doSearch()"
+          class="w-full pl-10 pr-10 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white transition" />
+        <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <button onclick="doSearch()" class="absolute right-3 top-2 text-emerald-500 hover:text-emerald-700 text-lg" title="Smart Search">✨</button>
+      </div>
+    </div>
+
+    <!-- Nav Actions -->
+    <div class="flex items-center gap-3">
+      <button onclick="showPage('shop')" class="hidden md:inline-flex text-sm font-medium text-gray-600 hover:text-emerald-600 transition px-3 py-2 rounded-lg hover:bg-emerald-50">Shop</button>
+      <button id="authBtn" onclick="toggleAuth()" class="text-sm font-semibold px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition shadow-sm">Sign In</button>
+      <button onclick="showPage('wishlist')" class="relative p-2 text-gray-600 hover:text-red-500 hover:bg-red-50 rounded-xl transition" title="Wishlist">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span id="wishlistBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+      </button>
+      <button onclick="openCart()" class="relative p-2 text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+        <span id="cartBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ PAGES ═══ -->
+<div id="page-home" class="page">
+  <!-- Hero -->
+  <div class="gradient-hero text-white py-20 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-4 py-1.5 rounded-full text-sm font-medium mb-6">
+        <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
+        Carbon-tracked shopping, every purchase
+      </div>
+      <h1 class="text-5xl md:text-6xl font-black mb-5 leading-tight">
+        Shop <span class="text-green-300">Sustainably</span>.<br>Live Intentionally.
+      </h1>
+      <p class="text-lg text-green-100 mb-8 max-w-2xl mx-auto">VerdeMart shows you the real environmental cost of every product. Make choices that matter — for you and the planet.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="showPage('shop')" class="px-8 py-4 bg-white text-emerald-700 font-bold rounded-2xl hover:bg-green-50 transition shadow-lg text-lg">
+          Browse Products 🛍️
+        </button>
+        <button onclick="showPage('about')" class="px-8 py-4 bg-white/15 backdrop-blur text-white font-bold rounded-2xl hover:bg-white/25 transition text-lg">
+          How It Works
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="bg-white border-b">
+    <div class="max-w-5xl mx-auto px-4 py-6 grid grid-cols-3 gap-4 text-center">
+      <div><div class="text-3xl font-black text-emerald-600">8</div><div class="text-sm text-gray-500 mt-1">Eco Product Categories</div></div>
+      <div><div class="text-3xl font-black text-emerald-600">A+</div><div class="text-sm text-gray-500 mt-1">Avg. Sustainability Grade</div></div>
+      <div><div class="text-3xl font-black text-emerald-600">100%</div><div class="text-sm text-gray-500 mt-1">Verified Eco Brands</div></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-black text-gray-900 mb-6">Shop by Category</h2>
+    <div id="categoriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Featured Products -->
+  <div class="max-w-7xl mx-auto px-4 pb-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-black text-gray-900">🌿 Top Eco Picks</h2>
+      <button onclick="showPage('shop')" class="text-emerald-600 font-semibold text-sm hover:underline">View all →</button>
+    </div>
+    <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="col-span-full flex justify-center py-10"><div class="loader"></div></div>
+    </div>
+  </div>
+
+  <!-- Flash Deals -->
+  <div class="max-w-7xl mx-auto px-4 pb-8">
+    <div class="bg-gradient-to-r from-red-50 to-orange-50 border border-red-100 rounded-3xl p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">⚡</span>
+          <div>
+            <h2 class="text-2xl font-black text-gray-900">Flash Deals</h2>
+            <div class="text-sm text-red-600 font-semibold">Ends in: <span id="flashCountdown" class="countdown font-black">--:--:--</span></div>
+          </div>
+        </div>
+        <button onclick="showPage('shop')" class="text-red-500 font-semibold text-sm hover:underline">Shop all →</button>
+      </div>
+      <div id="flashGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="col-span-full flex justify-center py-10"><div class="loader"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trending Now -->
+  <div class="max-w-7xl mx-auto px-4 pb-8">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-black text-gray-900">🔥 Trending Now</h2>
+      <button onclick="showPage('shop')" class="text-emerald-600 font-semibold text-sm hover:underline">View all →</button>
+    </div>
+    <div id="trendingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="col-span-full flex justify-center py-10"><div class="loader"></div></div>
+    </div>
+  </div>
+
+  <!-- New Arrivals -->
+  <div class="max-w-7xl mx-auto px-4 pb-16">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-black text-gray-900">🆕 New Arrivals</h2>
+      <button onclick="showPage('shop')" class="text-emerald-600 font-semibold text-sm hover:underline">View all →</button>
+    </div>
+    <div id="newArrivalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="col-span-full flex justify-center py-10"><div class="loader"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP PAGE -->
+<div id="page-shop" class="page hidden">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row gap-6">
+      <!-- Filters -->
+      <aside class="w-full md:w-64 shrink-0">
+        <div class="bg-white rounded-2xl shadow-sm border p-5 sticky top-20">
+          <h3 class="font-bold text-gray-900 mb-4 text-lg">Filter</h3>
+          <div class="space-y-5">
+            <div>
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</label>
+              <select id="filterCategory" onchange="applyFilters()" class="mt-2 w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                <option value="">All Categories</option>
+                <option>Organic Food</option>
+                <option>Eco Home</option>
+                <option>Green Fashion</option>
+                <option>Clean Beauty</option>
+                <option>Zero Waste</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Max Carbon Score</label>
+              <input id="filterCarbon" type="range" min="1" max="100" value="100" oninput="document.getElementById('carbonVal').textContent=this.value" onchange="applyFilters()" class="w-full mt-2 accent-emerald-500">
+              <div class="flex justify-between text-xs text-gray-400 mt-1"><span>1 (Best)</span><span id="carbonVal">100</span></div>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Eco Badges</label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" id="filterOrganic" onchange="applyFilters()" class="accent-emerald-500 w-4 h-4"> Organic
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" id="filterVegan" onchange="applyFilters()" class="accent-emerald-500 w-4 h-4"> Vegan
+              </label>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sort By</label>
+              <select id="filterSort" onchange="applyFilters()" class="mt-2 w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                <option value="carbon_score">Best Eco Score</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="newest">Newest</option>
+              </select>
+            </div>
+            <button onclick="resetFilters()" class="w-full text-sm text-gray-500 hover:text-red-500 transition">Reset Filters</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products -->
+      <main class="flex-1">
+        <!-- NL Search interpretation banner -->
+        <div id="nlBanner" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-start gap-3">
+          <span class="text-xl mt-0.5">✨</span>
+          <div class="flex-1">
+            <div class="text-sm font-semibold text-emerald-800" id="nlTitle">Smart Search</div>
+            <div class="text-xs text-emerald-600 mt-0.5" id="nlSubtitle"></div>
+          </div>
+          <button onclick="clearNLSearch()" class="text-emerald-400 hover:text-emerald-700 text-lg leading-none">×</button>
+        </div>
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-xl font-black text-gray-900" id="shopTitle">All Products</h1>
+          <span id="productCount" class="text-sm text-gray-500"></span>
+        </div>
+        <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div class="col-span-full flex justify-center py-16"><div class="loader"></div></div>
+        </div>
+        <div id="shopPagination" class="flex justify-center gap-2 mt-8"></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT PAGE -->
+<div id="page-account" class="page hidden">
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-black text-gray-900 mb-8">My Account</h1>
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Eco Score Card -->
+      <div class="bg-gradient-to-br from-emerald-500 to-green-700 text-white rounded-2xl p-6">
+        <div class="text-sm font-medium opacity-80 mb-1">Your Eco Score</div>
+        <div id="profileEcoScore" class="text-5xl font-black mb-2">—</div>
+        <div class="text-sm opacity-80">Total CO₂ saved: <span id="profileCarbon">—</span> kg</div>
+        <div class="mt-4 bg-white/20 rounded-xl p-3 text-sm">
+          🌍 You're making a difference! Every green purchase adds to your score.
+        </div>
+      </div>
+      <!-- Profile Card -->
+      <div class="bg-white rounded-2xl shadow-sm border p-6">
+        <h3 class="font-bold text-gray-900 mb-4">Profile</h3>
+        <div class="space-y-3 text-sm">
+          <div><span class="text-gray-500">Name:</span> <span id="profileName" class="font-medium ml-2">—</span></div>
+          <div><span class="text-gray-500">Email:</span> <span id="profileEmail" class="font-medium ml-2">—</span></div>
+          <div><span class="text-gray-500">Member since:</span> <span id="profileDate" class="font-medium ml-2">—</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Order History -->
+    <div class="mt-8">
+      <h2 class="text-xl font-black text-gray-900 mb-4">Order History</h2>
+      <div id="ordersList" class="space-y-4">
+        <div class="text-gray-400 text-center py-8">No orders yet. Start shopping! 🛍️</div>
+      </div>
+    </div>
+    <!-- Leaderboard -->
+    <div class="mt-8 bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="text-xl font-black text-gray-900 mb-4">🏆 Eco Leaderboard</h2>
+      <div id="leaderboard" class="space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WISHLIST PAGE -->
+<div id="page-wishlist" class="page hidden">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center gap-3 mb-8">
+      <span class="text-3xl">❤️</span>
+      <h1 class="text-3xl font-black text-gray-900">My Wishlist</h1>
+    </div>
+    <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="col-span-full text-center text-gray-400 py-16">
+        <div class="text-5xl mb-4">🤍</div>
+        <p class="text-lg font-medium">Your wishlist is empty</p>
+        <p class="text-sm mt-2">Click the ❤️ on any product to save it here</p>
+        <button onclick="showPage('shop')" class="mt-6 px-6 py-3 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition">Browse Products</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="page hidden">
+  <div class="max-w-3xl mx-auto px-4 py-14">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-black text-gray-900 mb-4">How VerdeMart Works</h1>
+      <p class="text-gray-500 text-lg">We make sustainability transparent and actionable.</p>
+    </div>
+    <div class="space-y-6">
+      <div class="bg-white rounded-2xl border p-6 flex gap-4">
+        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-2xl shrink-0">📊</div>
+        <div><h3 class="font-bold text-gray-900 mb-1">Carbon Score (1–100)</h3><p class="text-gray-600 text-sm">Every product is rated on its lifecycle carbon impact. Score 1–30 is exceptional, 31–60 is good, above 60 is average. Lower is always better.</p></div>
+      </div>
+      <div class="bg-white rounded-2xl border p-6 flex gap-4">
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-2xl shrink-0">🏅</div>
+        <div><h3 class="font-bold text-gray-900 mb-1">Eco Badges</h3><p class="text-gray-600 text-sm">Products earn badges like Organic, Recycled, Fair Trade, Zero Waste, Vegan, and Locally Sourced based on verified certifications.</p></div>
+      </div>
+      <div class="bg-white rounded-2xl border p-6 flex gap-4">
+        <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center text-2xl shrink-0">🌍</div>
+        <div><h3 class="font-bold text-gray-900 mb-1">Personal Impact Tracking</h3><p class="text-gray-600 text-sm">Every purchase updates your Eco Score. See exactly how much CO₂ you've saved and climb the community leaderboard.</p></div>
+      </div>
+      <div class="bg-white rounded-2xl border p-6 flex gap-4">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-2xl shrink-0">⚡</div>
+        <div><h3 class="font-bold text-gray-900 mb-1">Microservices Architecture</h3><p class="text-gray-600 text-sm">VerdeMart is built on 3 independent microservices: User Service (PostgreSQL), Product Service (MongoDB), and Order Service (Redis) — all orchestrated with Docker.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CART SIDEBAR ═══ -->
+<div id="cartOverlay" onclick="closeCart()" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-50"></div>
+<div id="cartSidebar" class="fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 shadow-2xl flex flex-col" style="transform: translateX(100%); transition: transform 0.3s ease;">
+  <div class="flex items-center justify-between p-5 border-b">
+    <h2 class="text-xl font-black text-gray-900">Your Cart</h2>
+    <button onclick="closeCart()" class="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition">✕</button>
+  </div>
+  <div id="cartContents" class="flex-1 overflow-y-auto p-5">
+    <div class="text-center text-gray-400 py-16">Your cart is empty 🌿</div>
+  </div>
+  <div id="cartFooter" class="p-5 border-t space-y-3 hidden">
+    <div id="ecoTip" class="text-sm bg-green-50 text-green-700 rounded-xl p-3 font-medium"></div>
+    <div class="flex justify-between font-bold text-lg">
+      <span>Total</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+    <button onclick="doCheckout()" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition shadow-md text-base">
+      Checkout 🌿
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ AUTH MODAL ═══ -->
+<div id="authModal" class="modal-overlay hidden">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden" onclick="event.stopPropagation()">
+    <div class="gradient-hero p-6 text-white text-center">
+      <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
+        <span class="text-3xl">🌿</span>
+      </div>
+      <h2 class="text-2xl font-black">Welcome to VerdeMart</h2>
+      <p class="text-green-200 text-sm mt-1">Join the sustainable shopping movement</p>
+    </div>
+    <div class="p-6">
+      <!-- Tabs -->
+      <div class="flex mb-5 bg-gray-100 rounded-xl p-1">
+        <button id="loginTab" onclick="switchTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-gray-900 transition">Sign In</button>
+        <button id="registerTab" onclick="switchTab('register')" class="flex-1 py-2 text-sm font-semibold text-gray-500 transition">Register</button>
+      </div>
+      <form id="authForm" onsubmit="submitAuth(event)" class="space-y-3">
+        <input id="nameField" type="text" placeholder="Full Name" class="hidden w-full px-4 py-3 bg-gray-50 rounded-xl text-sm border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <input id="emailField" type="email" placeholder="Email Address" required class="w-full px-4 py-3 bg-gray-50 rounded-xl text-sm border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <input id="passwordField" type="password" placeholder="Password" required class="w-full px-4 py-3 bg-gray-50 rounded-xl text-sm border border-gray-200 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        <button type="submit" id="authSubmitBtn" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition shadow-md">Sign In</button>
+        <div id="authError" class="text-red-500 text-xs text-center hidden"></div>
+      </form>
+      <button onclick="closeAuthModal()" class="w-full mt-3 text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ APP SCRIPT ═══ -->
+<script>
+const API = {
+  users:    '/api/users',
+  products: '/api/products',
+  orders:   '/api/orders'
+};
+
+// ── State ─────────────────────────────────────────────────────
+let state = {
+  user: JSON.parse(localStorage.getItem('verde_user') || 'null'),
+  token: localStorage.getItem('verde_token') || null,
+  cartCount: 0,
+  currentPage: 1,
+  authMode: 'login'
+};
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  updateAuthUI();
+  updateWishlistBadge();
+  await Promise.all([
+    loadFeaturedProducts(),
+    loadCategories(),
+    loadTrending(),
+    loadNewArrivals(),
+    loadFlashDeals()
+  ]);
+  startFlashCountdown();
+  if (state.user) loadOrderHistory();
+});
+
+// ── Page Navigation ───────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`page-${page}`).classList.remove('hidden');
+  if (page === 'shop') loadShopProducts();
+  if (page === 'account') loadAccountPage();
+  if (page === 'wishlist') loadWishlistPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Toast Notifications ───────────────────────────────────────
+function toast(msg, color = '#10b981') {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.background = color;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.animation = 'fadeOut 0.4s ease forwards'; setTimeout(() => el.remove(), 400); }, 2800);
+}
+
+// ── Auth ──────────────────────────────────────────────────────
+function updateAuthUI() {
+  const btn = document.getElementById('authBtn');
+  if (state.user) {
+    btn.textContent = state.user.full_name.split(' ')[0];
+    btn.onclick = () => showPage('account');
+  } else {
+    btn.textContent = 'Sign In';
+    btn.onclick = toggleAuth;
+  }
+  updateCartBadge(state.cartCount);
+}
+
+function toggleAuth() { document.getElementById('authModal').classList.remove('hidden'); }
+function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+function switchTab(mode) {
+  state.authMode = mode;
+  const nameField = document.getElementById('nameField');
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
+  const submitBtn = document.getElementById('authSubmitBtn');
+
+  if (mode === 'register') {
+    nameField.classList.remove('hidden');
+    loginTab.classList.remove('bg-white', 'shadow', 'text-gray-900');
+    loginTab.classList.add('text-gray-500');
+    registerTab.classList.add('bg-white', 'shadow', 'text-gray-900');
+    registerTab.classList.remove('text-gray-500');
+    submitBtn.textContent = 'Create Account 🌿';
+  } else {
+    nameField.classList.add('hidden');
+    registerTab.classList.remove('bg-white', 'shadow', 'text-gray-900');
+    registerTab.classList.add('text-gray-500');
+    loginTab.classList.add('bg-white', 'shadow', 'text-gray-900');
+    loginTab.classList.remove('text-gray-500');
+    submitBtn.textContent = 'Sign In';
+  }
+}
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailField').value;
+  const password = document.getElementById('passwordField').value;
+  const full_name = document.getElementById('nameField').value;
+  const errEl = document.getElementById('authError');
+  errEl.classList.add('hidden');
+
+  const endpoint = state.authMode === 'login' ? '/login' : '/register';
+  const body = state.authMode === 'login' ? { email, password } : { email, password, full_name };
+
+  try {
+    const res = await fetch(API.users + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      // Show first validation error or fallback message
+      const msg = data.error || (data.errors && data.errors[0]?.msg) || 'Registration failed';
+      throw new Error(msg);
+    }
+
+    state.user = data.user;
+    state.token = data.token;
+    localStorage.setItem('verde_user', JSON.stringify(data.user));
+    localStorage.setItem('verde_token', data.token);
+    closeAuthModal();
+    updateAuthUI();
+    toast(data.message || '✅ Signed in successfully!');
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+// ── Products ──────────────────────────────────────────────────
+function carbonColor(score) {
+  if (score <= 20) return '#00c853';
+  if (score <= 35) return '#43a047';
+  if (score <= 50) return '#7cb342';
+  if (score <= 70) return '#fdd835';
+  return '#ef6c00';
+}
+
+// ── Eco Impact Calculator ─────────────────────────────────────
+function ecoImpact(p) {
+  const impacts = [];
+
+  // Plastic savings based on category + badges
+  if (p.eco_badges?.zero_waste || p.category === 'Zero Waste') {
+    const bottles = Math.round(p.co2_saved_kg * 12);
+    if (bottles > 0) impacts.push({ icon: '🧴', text: `Saves ~${bottles} plastic bottles` });
+  }
+  if (p.category === 'Clean Beauty' || p.eco_badges?.zero_waste) {
+    impacts.push({ icon: '♻️', text: `${p.recyclability_pct}% recyclable packaging` });
+  }
+  if (p.eco_badges?.organic) {
+    impacts.push({ icon: '🌱', text: 'Grown without pesticides' });
+  }
+  if (p.eco_badges?.vegan) {
+    impacts.push({ icon: '🐾', text: 'No animal products used' });
+  }
+  if (p.eco_badges?.fair_trade) {
+    impacts.push({ icon: '🤝', text: 'Fairly paid farmers & workers' });
+  }
+  if (p.eco_badges?.local) {
+    impacts.push({ icon: '📍', text: 'Locally sourced, low transport' });
+  }
+  if (p.eco_badges?.recycled) {
+    impacts.push({ icon: '🔄', text: 'Made from recycled materials' });
+  }
+  if (p.co2_saved_kg >= 5) {
+    impacts.push({ icon: '🌍', text: `Saves ${p.co2_saved_kg}kg CO₂ vs conventional` });
+  }
+  if (p.category === 'Green Fashion') {
+    impacts.push({ icon: '💧', text: 'Uses 70% less water than fast fashion' });
+  }
+  if (p.category === 'Organic Food') {
+    impacts.push({ icon: '🌾', text: 'Supports regenerative farming' });
+  }
+
+  // Always show at least CO2 saved
+  if (impacts.length === 0) {
+    impacts.push({ icon: '🌿', text: `Saves ${p.co2_saved_kg}kg CO₂ vs conventional` });
+  }
+
+  // Show top 2 impacts
+  return impacts.slice(0, 2);
+}
+
+function ecoImpactHtml(p) {
+  const impacts = ecoImpact(p);
+  return `<div class="mt-2 pt-2 border-t border-gray-100 space-y-1">
+    ${impacts.map(i => `
+      <div class="flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
+        <span>${i.icon}</span>
+        <span>${i.text}</span>
+      </div>`).join('')}
+  </div>`;
+}
+
+function badgeHtml(badges) {
+  const map = { organic:'🌱 Organic', recycled:'♻️ Recycled', fair_trade:'🤝 Fair Trade', zero_waste:'🌀 Zero Waste', vegan:'🌿 Vegan', local:'📍 Local' };
+  return Object.entries(badges || {}).filter(([, v]) => v).slice(0, 3)
+    .map(([k]) => `<span class="eco-badge bg-green-100 text-green-700">${map[k]}</span>`).join('');
+}
+
+function productCard(p, opts = {}) {
+  const grade = p.sustainability || {};
+  const wishlisted = isWishlisted(p._id);
+  const discount = opts.discount || 0;
+  const originalPrice = p.price.toFixed(2);
+  const salePrice = discount ? (p.price * (1 - discount / 100)).toFixed(2) : null;
+
+  return `
+  <div class="bg-white rounded-2xl border shadow-sm overflow-hidden card-hover">
+    <div class="relative">
+      <img src="${p.image_url || 'https://images.unsplash.com/photo-1542601906897-ba78e2e67836?w=400'}"
+           alt="${p.name}" class="w-full h-48 object-cover" loading="lazy"
+           onerror="this.src='https://images.unsplash.com/photo-1542601906897-ba78e2e67836?w=400'">
+      <button class="heart-btn" onclick="toggleWishlist('${p._id}', this)" title="Save to wishlist">
+        ${wishlisted ? '❤️' : '🤍'}
+      </button>
+      ${discount ? `<div class="deal-badge">-${discount}% OFF</div>` : `
+      <div class="absolute top-3 right-3 bg-white rounded-xl px-2 py-1 shadow text-xs font-black" style="color:${carbonColor(p.carbon_score)}">
+        ${grade.grade || '—'} <span class="text-gray-400 font-normal">${p.carbon_score}</span>
+      </div>`}
+    </div>
+    <div class="p-4">
+      <div class="text-xs text-emerald-600 font-semibold mb-1">${p.category}</div>
+      <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2 line-clamp-2">${p.name}</h3>
+      <div class="flex flex-wrap gap-1 mb-3">${badgeHtml(p.eco_badges)}</div>
+      <div class="flex items-center justify-between">
+        <div>
+          ${salePrice
+            ? `<span class="text-lg font-black text-red-600">$${salePrice}</span>
+               <span class="text-sm text-gray-400 line-through ml-1">$${originalPrice}</span>`
+            : `<span class="text-lg font-black text-gray-900">$${originalPrice}</span>`}
+        </div>
+        <button onclick="addToCart('${p._id}')" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition shadow">
+          Add to Cart
+        </button>
+      </div>
+      ${ecoImpactHtml(p)}
+    </div>
+  </div>`;
+}
+
+async function loadFeaturedProducts() {
+  try {
+    const res = await fetch(`${API.products}/?sort=carbon_score&limit=4`);
+    const { products } = await res.json();
+    document.getElementById('featuredGrid').innerHTML = products.map(productCard).join('');
+  } catch { document.getElementById('featuredGrid').innerHTML = '<p class="text-gray-400 col-span-full text-center">Could not load products</p>'; }
+}
+
+async function loadCategories() {
+  const cats = [
+    { name: 'Organic Food', icon: '🥑' },
+    { name: 'Eco Home',     icon: '🏡' },
+    { name: 'Green Fashion',icon: '👗' },
+    { name: 'Clean Beauty', icon: '✨' },
+    { name: 'Zero Waste',   icon: '♻️' },
+    { name: 'Other',        icon: '🌍' }
+  ];
+  document.getElementById('categoriesGrid').innerHTML = cats.map(c => `
+    <button onclick="filterByCategory('${c.name}')"
+      class="bg-white rounded-2xl border shadow-sm p-4 text-center hover:border-emerald-400 hover:shadow-md transition card-hover">
+      <div class="text-3xl mb-2">${c.icon}</div>
+      <div class="text-xs font-semibold text-gray-700">${c.name}</div>
+    </button>`).join('');
+}
+
+function filterByCategory(cat) {
+  document.getElementById('filterCategory').value = cat;
+  showPage('shop');
+}
+
+let shopCurrentPage = 1;
+async function loadShopProducts(page = 1) {
+  shopCurrentPage = page;
+  const category = document.getElementById('filterCategory')?.value || '';
+  const carbon   = document.getElementById('filterCarbon')?.value || '100';
+  const organic  = document.getElementById('filterOrganic')?.checked || false;
+  const vegan    = document.getElementById('filterVegan')?.checked || false;
+  const sort     = document.getElementById('filterSort')?.value || 'carbon_score';
+
+  const params = new URLSearchParams({ sort, limit: 9, page });
+  if (category) params.set('category', category);
+  if (parseInt(carbon) < 100) params.set('max_carbon', carbon);
+  if (organic) params.set('organic', 'true');
+  if (vegan) params.set('vegan', 'true');
+
+  // NL search text — only use if it's a short keyword (not a full phrase)
+  if (nlOverride && nlOverride.params.search.trim()) {
+    const searchTerm = nlOverride.params.search.trim();
+    const wordCount = searchTerm.split(' ').length;
+    if (wordCount <= 3) params.set('search', searchTerm);
+  }
+
+  // Show / update NL banner
+  const banner = document.getElementById('nlBanner');
+  if (nlOverride) {
+    banner.classList.remove('hidden');
+    document.getElementById('nlTitle').textContent = nlOverride.explanation || `Showing results for: "${nlOverride.original}"`;
+    document.getElementById('nlSubtitle').textContent = nlOverride.tags.length
+      ? nlOverride.tags.join(' · ')
+      : 'Showing closest matches';
+    document.getElementById('shopTitle').textContent = '✨ Smart Results';
+  } else {
+    banner.classList.add('hidden');
+    document.getElementById('shopTitle').textContent = 'All Products';
+  }
+
+  document.getElementById('shopGrid').innerHTML = `<div class="col-span-full flex justify-center py-16"><div class="loader"></div></div>`;
+  try {
+    const res = await fetch(`${API.products}/?${params}`);
+    const { products, pagination } = await res.json();
+    document.getElementById('productCount').textContent = `${pagination.total} products`;
+    document.getElementById('shopGrid').innerHTML = products.length
+      ? products.map(productCard).join('')
+      : '<p class="col-span-full text-center text-gray-400 py-10">No products found. Try different words!</p>';
+    renderPagination(pagination);
+  } catch { document.getElementById('shopGrid').innerHTML = '<p class="col-span-full text-center text-red-400 py-10">Failed to load products</p>'; }
+}
+
+function renderPagination({ page, pages }) {
+  const el = document.getElementById('shopPagination');
+  if (pages <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = Array.from({ length: pages }, (_, i) => i + 1)
+    .map(p => `<button onclick="loadShopProducts(${p})" class="w-9 h-9 rounded-xl text-sm font-semibold ${p === page ? 'bg-emerald-600 text-white' : 'bg-white border text-gray-600 hover:border-emerald-400'}">${p}</button>`)
+    .join('');
+}
+
+function applyFilters() { loadShopProducts(1); }
+function resetFilters() {
+  document.getElementById('filterCategory').value = '';
+  document.getElementById('filterCarbon').value = 100;
+  document.getElementById('carbonVal').textContent = 100;
+  document.getElementById('filterOrganic').checked = false;
+  document.getElementById('filterVegan').checked = false;
+  document.getElementById('filterSort').value = 'carbon_score';
+  clearNLSearch();
+  loadShopProducts(1);
+}
+
+// ── Natural Language Search ────────────────────────────────────
+let nlOverride = null;
+
+function parseNaturalLanguage(q) {
+  const text = q.toLowerCase();
+  const result = { category: '', organic: false, vegan: false, sort: 'carbon_score', search: '', maxCarbon: 100 };
+  const tags = [];
+
+  // Category detection
+  if (/food|eat|cook|snack|drink|meal|breakfast|coffee|tea|honey|oil|grain|cacao|matcha|quinoa|seed/.test(text)) {
+    result.category = 'Organic Food'; tags.push('📦 Organic Food');
+  } else if (/home|house|kitchen|clean|laundry|candle|light|peg|towel|wrap|soap|solar/.test(text)) {
+    result.category = 'Eco Home'; tags.push('🏡 Eco Home');
+  } else if (/fashion|cloth|wear|outfit|style|shirt|tee|jean|bag|wallet|beanie|tote|cork/.test(text)) {
+    result.category = 'Green Fashion'; tags.push('👗 Green Fashion');
+  } else if (/beauty|skin|face|hair|makeup|cleanser|shampoo|sunscreen|deodorant|serum|oil|mask/.test(text)) {
+    result.category = 'Clean Beauty'; tags.push('✨ Clean Beauty');
+  } else if (/waste|plastic|reusable|bag|bottle|straw|cutlery|container|zero|compost/.test(text)) {
+    result.category = 'Zero Waste'; tags.push('♻️ Zero Waste');
+  }
+
+  // Mood / context mapping
+  if (/cozy|cosy|rainy|rain|warm|comfort|hygge/.test(text)) {
+    if (!result.category) result.category = 'Eco Home';
+    result.search = 'cozy warm candle';
+    tags.push('🌧️ Cozy vibes');
+  }
+  if (/gift|present|mom|dad|friend|birthday|christmas|holiday/.test(text)) {
+    result.sort = 'best_rated'; tags.push('🎁 Gift-worthy');
+  }
+  if (/travel|outdoor|adventure|camping|hike/.test(text)) {
+    result.search = 'travel outdoor'; tags.push('🏕️ Travel-ready');
+  }
+  if (/spa|relax|self.?care|pamper|calm|stress/.test(text)) {
+    if (!result.category) result.category = 'Clean Beauty';
+    tags.push('🧘 Self-care');
+  }
+  if (/morning|wake|energy|boost/.test(text)) {
+    if (!result.category) result.category = 'Organic Food';
+    tags.push('☀️ Morning routine');
+  }
+  if (/cheap|afford|budget|low.?price/.test(text)) {
+    result.sort = 'price_asc'; tags.push('💸 Budget-friendly');
+  }
+  if (/best|top|premium|luxury|quality/.test(text)) {
+    result.sort = 'best_rated'; tags.push('⭐ Top rated');
+  }
+  if (/new|latest|recent|just.?arrived/.test(text)) {
+    result.sort = 'newest'; tags.push('🆕 New arrivals');
+  }
+
+  // Eco filters
+  if (/vegan/.test(text)) { result.vegan = true; tags.push('🌿 Vegan'); }
+  if (/organic/.test(text)) { result.organic = true; tags.push('🌱 Organic'); }
+  if (/recycled|upcycled/.test(text)) { result.search += ' recycled'; tags.push('♻️ Recycled'); }
+  if (/fair.?trade/.test(text)) { result.search += ' fair trade'; tags.push('🤝 Fair Trade'); }
+  if (/local/.test(text)) { result.search += ' local'; tags.push('📍 Local'); }
+
+  // Carbon preference
+  if (/very green|ultra eco|best eco|lowest carbon/.test(text)) {
+    result.maxCarbon = 20; tags.push('🍃 Ultra-low carbon');
+  } else if (/eco|green|sustainable|planet|environment/.test(text)) {
+    result.maxCarbon = 40; tags.push('🌍 Eco-focused');
+  }
+
+  // If nothing matched, use raw text as search term
+  if (!result.category && !result.search && tags.length === 0) {
+    result.search = q;
+  }
+
+  return { params: result, tags, original: q };
+}
+
+async function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+
+  // Show loading state on button
+  const btn = document.querySelector('button[onclick="doSearch()"]');
+  if (btn) btn.textContent = '⏳';
+
+  try {
+    let nlData = null;
+
+    // Try the AI endpoint first
+    try {
+      const res = await fetch(`${API.products}/interpret?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      // If AI returned a real explanation (not fallback), use it
+      if (data.explanation && !data.explanation.startsWith('Showing top eco picks')) {
+        nlData = {
+          original: q,
+          params: {
+            category:  data.category  || '',
+            organic:   data.organic   || false,
+            vegan:     data.vegan     || false,
+            sort:      data.sort      || 'carbon_score',
+            maxCarbon: data.maxCarbon || 100,
+            search:    data.search    || ''
+          },
+          tags:        data.tags        || [],
+          explanation: data.explanation || ''
+        };
+      }
+    } catch (e) { /* AI unavailable, fall through */ }
+
+    // Fall back to smart regex search if AI failed
+    if (!nlData) {
+      const parsed = parseNaturalLanguage(q);
+      nlData = {
+        original: q,
+        params: parsed.params,
+        tags: parsed.tags.length ? parsed.tags : ['🔍 Smart match'],
+        explanation: parsed.tags.length
+          ? `Found ${parsed.tags.join(', ')} products for you`
+          : `Showing best matches for "${q}"`
+      };
+    }
+
+    nlOverride = nlData;
+
+    // Sync filter UI
+    document.getElementById('filterCategory').value = nlOverride.params.category;
+    document.getElementById('filterOrganic').checked = nlOverride.params.organic;
+    document.getElementById('filterVegan').checked = nlOverride.params.vegan;
+    document.getElementById('filterSort').value = nlOverride.params.sort;
+    document.getElementById('filterCarbon').value = nlOverride.params.maxCarbon;
+    document.getElementById('carbonVal').textContent = nlOverride.params.maxCarbon;
+
+    showPage('shop');
+  } catch (err) {
+    console.error('Search error:', err);
+    toast('Search failed, try again', '#ef4444');
+  } finally {
+    if (btn) btn.textContent = '✨';
+  }
+}
+
+function clearNLSearch() {
+  nlOverride = null;
+  document.getElementById('nlBanner').classList.add('hidden');
+  document.getElementById('shopTitle').textContent = 'All Products';
+  document.getElementById('searchInput').value = '';
+}
+
+// ── Wishlist ──────────────────────────────────────────────────
+function getWishlist() { return JSON.parse(localStorage.getItem('verde_wishlist') || '[]'); }
+function isWishlisted(id) { return getWishlist().includes(id); }
+
+function toggleWishlist(id, btn) {
+  const list = getWishlist();
+  const idx = list.indexOf(id);
+  if (idx === -1) {
+    list.push(id);
+    if (btn) btn.textContent = '❤️';
+    toast('Added to wishlist ❤️', '#ef4444');
+  } else {
+    list.splice(idx, 1);
+    if (btn) btn.textContent = '🤍';
+    toast('Removed from wishlist');
+  }
+  localStorage.setItem('verde_wishlist', JSON.stringify(list));
+  updateWishlistBadge();
+  // Refresh wishlist page if open
+  if (!document.getElementById('page-wishlist').classList.contains('hidden')) loadWishlistPage();
+}
+
+function updateWishlistBadge() {
+  const count = getWishlist().length;
+  const badge = document.getElementById('wishlistBadge');
+  if (!badge) return;
+  if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
+  else badge.classList.add('hidden');
+}
+
+async function loadWishlistPage() {
+  const ids = getWishlist();
+  const grid = document.getElementById('wishlistGrid');
+  if (ids.length === 0) {
+    grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-16">
+      <div class="text-5xl mb-4">🤍</div>
+      <p class="text-lg font-medium">Your wishlist is empty</p>
+      <p class="text-sm mt-2">Click the ❤️ on any product to save it here</p>
+      <button onclick="showPage('shop')" class="mt-6 px-6 py-3 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition">Browse Products</button>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = `<div class="col-span-full flex justify-center py-10"><div class="loader"></div></div>`;
+  try {
+    const res = await fetch(`${API.products}/by-ids`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    const { products } = await res.json();
+    grid.innerHTML = products.length
+      ? products.map(p => productCard(p)).join('')
+      : '<p class="col-span-full text-center text-gray-400 py-10">No products found</p>';
+  } catch { grid.innerHTML = '<p class="col-span-full text-center text-red-400">Failed to load wishlist</p>'; }
+}
+
+// ── Trending & New Arrivals ───────────────────────────────────
+async function loadTrending() {
+  try {
+    const res = await fetch(`${API.products}/?sort=best_rated&limit=4`);
+    const { products } = await res.json();
+    document.getElementById('trendingGrid').innerHTML = products.map(p => productCard(p)).join('');
+  } catch { document.getElementById('trendingGrid').innerHTML = '<p class="text-gray-400 col-span-full text-center">Could not load</p>'; }
+}
+
+async function loadNewArrivals() {
+  try {
+    const res = await fetch(`${API.products}/?sort=newest&limit=4`);
+    const { products } = await res.json();
+    document.getElementById('newArrivalsGrid').innerHTML = products.map(p => productCard(p)).join('');
+  } catch { document.getElementById('newArrivalsGrid').innerHTML = '<p class="text-gray-400 col-span-full text-center">Could not load</p>'; }
+}
+
+// ── Flash Deals ───────────────────────────────────────────────
+const FLASH_DISCOUNTS = [30, 25, 20, 15];
+
+async function loadFlashDeals() {
+  try {
+    const res = await fetch(`${API.products}/?sort=carbon_score&limit=4&page=2`);
+    const { products } = await res.json();
+    document.getElementById('flashGrid').innerHTML = products.length
+      ? products.map((p, i) => productCard(p, { discount: FLASH_DISCOUNTS[i] || 15 })).join('')
+      : '<p class="text-gray-400 col-span-full text-center">No deals right now</p>';
+  } catch { document.getElementById('flashGrid').innerHTML = '<p class="text-gray-400 col-span-full text-center">Could not load deals</p>'; }
+}
+
+function startFlashCountdown() {
+  // Deals reset every 24 hours from midnight
+  function update() {
+    const now = new Date();
+    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
+    const diff = midnight - now;
+    const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    const el = document.getElementById('flashCountdown');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ── Cart ──────────────────────────────────────────────────────
+function updateCartBadge(count) {
+  const badge = document.getElementById('cartBadge');
+  if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
+  else badge.classList.add('hidden');
+}
+
+async function addToCart(productId) {
+  if (!state.user) { toast('Please sign in to add items to cart 🌿', '#6366f1'); toggleAuth(); return; }
+  try {
+    const res = await fetch(`${API.orders}/cart/${state.user.id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, quantity: 1 })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    state.cartCount = data.cart_count;
+    updateCartBadge(state.cartCount);
+    toast('Added to cart! 🛒');
+  } catch (err) { toast(`Error: ${err.message}`, '#ef4444'); }
+}
+
+async function openCart() {
+  document.getElementById('cartOverlay').classList.remove('hidden');
+  document.getElementById('cartSidebar').style.transform = 'translateX(0)';
+  if (!state.user) {
+    document.getElementById('cartContents').innerHTML = `<div class="text-center py-16"><p class="text-gray-400 mb-4">Please sign in to view your cart</p><button onclick="closeCart();toggleAuth()" class="px-6 py-2 bg-emerald-600 text-white rounded-xl font-semibold text-sm">Sign In</button></div>`;
+    return;
+  }
+  await loadCart();
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.add('hidden');
+  document.getElementById('cartSidebar').style.transform = 'translateX(100%)';
+}
+
+async function loadCart() {
+  try {
+    const res = await fetch(`${API.orders}/cart/${state.user.id}`);
+    const data = await res.json();
+    const el = document.getElementById('cartContents');
+    const footer = document.getElementById('cartFooter');
+
+    if (!data.cart || data.cart.length === 0) {
+      el.innerHTML = '<div class="text-center text-gray-400 py-16">Your cart is empty 🌿</div>';
+      footer.classList.add('hidden');
+      state.cartCount = 0;
+      updateCartBadge(0);
+      return;
+    }
+
+    el.innerHTML = data.cart.map(item => `
+      <div class="flex gap-3 py-3 border-b last:border-0">
+        <img src="${item.image_url}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-semibold text-gray-900 leading-snug truncate">${item.name}</div>
+          <div class="text-xs text-emerald-600 font-medium mt-0.5">Carbon: ${item.carbon_score}</div>
+          <div class="flex items-center gap-2 mt-2">
+            <button onclick="updateQty('${item.product_id}', ${item.quantity - 1})" class="w-6 h-6 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-bold flex items-center justify-center">−</button>
+            <span class="text-sm font-bold w-6 text-center">${item.quantity}</span>
+            <button onclick="updateQty('${item.product_id}', ${item.quantity + 1})" class="w-6 h-6 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-bold flex items-center justify-center">+</button>
+          </div>
+        </div>
+        <div class="text-sm font-black text-gray-900 shrink-0">$${item.line_total}</div>
+      </div>`).join('');
+
+    document.getElementById('cartTotal').textContent = `$${data.total_price}`;
+    document.getElementById('ecoTip').textContent = data.eco_tip;
+    footer.classList.remove('hidden');
+    state.cartCount = data.total_items;
+    updateCartBadge(state.cartCount);
+  } catch (err) { console.error('Cart load error:', err); }
+}
+
+async function updateQty(productId, qty) {
+  await fetch(`${API.orders}/cart/${state.user.id}/${productId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ quantity: qty })
+  });
+  await loadCart();
+}
+
+async function doCheckout() {
+  if (!state.user) return;
+  const addr = prompt('Enter your shipping address:');
+  if (!addr) return;
+  try {
+    const res = await fetch(`${API.orders}/checkout/${state.user.id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.token}` },
+      body: JSON.stringify({ shipping_address: addr, payment_method: 'card' })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    closeCart();
+    toast(data.message, '#10b981');
+    state.cartCount = 0;
+    updateCartBadge(0);
+  } catch (err) { toast(`Checkout error: ${err.message}`, '#ef4444'); }
+}
+
+// ── Account ───────────────────────────────────────────────────
+async function loadAccountPage() {
+  if (!state.user) { showPage('home'); toggleAuth(); return; }
+  document.getElementById('profileName').textContent = state.user.full_name;
+  document.getElementById('profileEmail').textContent = state.user.email;
+  document.getElementById('profileEcoScore').textContent = state.user.eco_score || 0;
+  document.getElementById('profileCarbon').textContent = (state.user.total_carbon || 0).toFixed(1);
+  document.getElementById('profileDate').textContent = new Date(state.user.created_at || Date.now()).toLocaleDateString();
+  await loadOrderHistory();
+  await loadLeaderboard();
+}
+
+async function loadOrderHistory() {
+  if (!state.user) return;
+  try {
+    const res = await fetch(`${API.orders}/orders/${state.user.id}`);
+    const { orders } = await res.json();
+    const el = document.getElementById('ordersList');
+    if (!orders || orders.length === 0) return;
+    el.innerHTML = orders.map(o => `
+      <div class="bg-white rounded-2xl border p-4">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="text-xs text-gray-400">Order #${o.id.slice(0,8).toUpperCase()}</span>
+            <div class="font-bold text-gray-900">${o.items.length} item(s) · $${o.total_price}</div>
+          </div>
+          <span class="eco-badge bg-green-100 text-green-700">🌿 ${o.carbon_saved_kg} kg CO₂ saved</span>
+        </div>
+        <div class="text-xs text-gray-400">${new Date(o.created_at).toLocaleString()} · ${o.shipping_address}</div>
+      </div>`).join('');
+  } catch {}
+}
+
+async function loadLeaderboard() {
+  try {
+    const res = await fetch(`${API.users}/leaderboard`);
+    const { leaderboard } = await res.json();
+    document.getElementById('leaderboard').innerHTML = leaderboard.map((u, i) => `
+      <div class="flex items-center gap-3 py-2 border-b last:border-0">
+        <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-black ${i < 3 ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}">${i + 1}</span>
+        <span class="flex-1 text-sm font-medium text-gray-900">${u.full_name}</span>
+        <span class="text-sm font-black text-emerald-600">${u.eco_score} pts</span>
+      </div>`).join('');
+  } catch {}
+}
+</script>
+</body>
+</html>
