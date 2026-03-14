@@ -45,7 +45,7 @@ VerdeMart uses a microservices architecture with 4 services behind an nginx API 
 
 **1. Clone the repo**
 ```bash
-git clone <repo-url>
+git clone https://github.com/chauhanvisha/VerdeMart.git
 cd VerdeMart
 ```
 
